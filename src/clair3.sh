@@ -1,15 +1,39 @@
-outdir="../data/clair3_test4"
+#!/bin/bash
+#
+# Make combined reference fasta files from all vectors, 
+# map sequencing reads to them, and compute variant balance
 
+#########
+# Set script parameters here
+OUTDIR="../data/len_filt_trimmed_btwn_itrs/clair3"
+INPUT_BAM="../data/len_filt_trimmed_btwn_itrs/mapped_to_combo_ref_sorted.bam"
+COMBO_REF="../data/len_filt_trimmed_btwn_itrs/combined_reference.fasta"
+CLAIR3_MODEL="../data/r1041_e82_400bps_sup_v420"
+CLAIR3_ENV="clair3" # conda environment with clair3 installed
+# parameters for filtering with bcftools after clair3 run; 2/true are good defaults
+MIN_SUPPORTING_READS=2 # set to 0 for no filtering
+REQUIRE_FILTER_PASS=true # set to true to exclude variants marked LowQual
+#########
+
+eval "$(conda shell.bash hook)" # make conda work in bash scripts
+conda activate $CLAIR3_ENV # clair3 needs its own environment
 run_clair3.sh \
-  --bam_fn=../data/lenfilt_vs_combo-ref-btwn-itrs-origOLLAS_sorted.bam \
-  --ref_fn=../data/957745_vectors_trimmed_btwn_itrs_origOLLAS.fasta \
+  --bam_fn=$INPUT_BAM \
+  --ref_fn=$COMBO_REF \
   --threads=8 \
   --platform="ont" \
   --include_all_ctgs \
   --haploid_sensitive \
   --no_phasing_for_fa \
-  --model=../data/r1041_e82_400bps_sup_v420 \
-  --output=$outdir        
+  --model=$CLAIR3_MODEL \
+  --output=$OUTDIR        
 
-gunzip $outdir/merge_output.vcf
-bcftools view -i 'FORMAT/AD[0:1]>=2' -f PASS $outdir/merge_output.vcf > $outdir/filtered_min2_pass.vcf
+conda deactivate # go back to normal conda environment for other processing
+gunzip $OUTDIR/merge_output.vcf
+if [ "$REQUIRE_FILTER_PASS" = true ]; then
+  filt_str="FILTER='PASS'"
+else
+  filt_str=""
+fi
+
+bcftools view -i "FORMAT/AD[0:1]>=${MIN_SUPPORTING_READS} & $filt_str" $OUTDIR/merge_output.vcf > $OUTDIR/filtered.vcf
