@@ -39,7 +39,8 @@ def make_combined_reference(
     circular: bool,
 ) -> None:
     """
-    Given a directory of fasta files, trim each sequence to the region between the left and right trimtags
+    Given a directory of (vector) fasta files, trim each to desired region
+    and combine into a single reference fasta file
 
     Parameters:
     fasta_dir: path to directory with vector fasta files
@@ -61,16 +62,16 @@ def make_combined_reference(
         if fasta.suffix not in [".fa", ".fasta"]:
             continue
         in_seqrec = SeqIO.read(fasta, "fasta")
-        untrimmed_seq = in_seqrec.seq
+        untrimmed_seq = in_seqrec.seq.upper()
         # We want to get everything between the trimtags
         # they can be on either strand
         # since circular DNA has been linearized randomly
         # what we're interested in may be between or flanking
-        left_loc = untrimmed_seq.find(left_trimtag)
+        left_loc = untrimmed_seq.find(left_trimtag.upper())
         if left_loc == -1:
             # If we don't find trimtag, try the reverse complement
             untrimmed_seq = untrimmed_seq.reverse_complement()
-            left_loc = untrimmed_seq.find(left_trimtag)
+            left_loc = untrimmed_seq.find(left_trimtag.upper())
             # If we still don't find it, something is wrong
             if left_loc == -1:
                 raise ValueError(f"left_trimtag {left_trimtag} not found in {fasta}")
@@ -85,7 +86,7 @@ def make_combined_reference(
         else:
             raise ValueError(f"left_trimtag found at {left_loc} which is to the right of {right_loc}")
 
-        if trimmed_seq.find(validation_seq) == -1:
+        if trimmed_seq.find(validation_seq.upper()) == -1:
             print(f"Warning: {validation_seq} not found in {fasta}")
 
         new_id = in_seqrec.id + "_" + trim_desc
