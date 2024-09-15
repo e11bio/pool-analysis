@@ -6,12 +6,14 @@
 #########
 # Set script parameters here
 VECTOR_FASTA_DIR="/mnt/c/Users/kathe/Downloads/957745_FASTA_FILES/957745_FASTA_FILES/"
-READS_TO_MAP="/mnt/c/Users/kathe/Downloads/Kathleen_Leeper_AAV_sequencing_pilot_results/Kathleen_Leeper_AAV_sequencing_pilot_results/Leeper_v085_3900-4200.fastq"
+READS_TO_MAP="/mnt/c/Users/kathe/Downloads/Kathleen_Leeper_AAV_sequencing_pilot_results/Kathleen_Leeper_AAV_sequencing_pilot_results/Leeper_v085.fastq"
 LEFT_TRIMTAG="GCGGCCGCACGCGAA" # directly 3' of left ITR
 RIGHT_TRIMTAG="GGACCGAGCGGCCGC" # directly 5' of right ITR
 VALIDATION_SEQ="TCGCCCTTGCTCACCAT" # EGFP start
 OUTDIR="/mnt/c/Users/kathe/code/pool-analysis/data/len_filt_trimmed_btwn_itrs"
 TRIM_DESC="btwn_itrs" # brief description to be appended to sequenced IDs; no spaces!
+MIN_LEN=3900 # minimum length of reads to keep, -1 for no filtering
+MAX_LEN=4200 # maximum length of reads to keep, -1 for no filtering
 
 # Alternative script parameters that were used to look at variable region only
 #VECTOR_FASTA_DIR="/mnt/c/Users/kathe/Downloads/957745_FASTA_FILES/957745_FASTA_FILES/"
@@ -21,6 +23,8 @@ TRIM_DESC="btwn_itrs" # brief description to be appended to sequenced IDs; no sp
 #VALIDATION_SEQ="TGATTATCGATAAGCTTGACCTGGT" # 3' barcode flank
 #OUTDIR="/mnt/c/Users/kathe/code/pool_analysis/data/unfilt_trimmed_150bp_around_variable/"
 #TRIM_DESC="150bp_around_variable"
+#MIN_LEN=-1
+#MAX_LEN=-1
 
 #########
 
@@ -36,8 +40,10 @@ python make_combined_ref.py --fasta_dir $VECTOR_FASTA_DIR --left_trimtag $LEFT_T
 samtools faidx ${OUTDIR}/combined_reference.fasta
 minimap2 -x map-ont -d ${OUTDIR}/combined_reference.mmi ${OUTDIR}/combined_reference.fasta
 
-# Map, convert to bam, sort, and index 
-minimap2 --secondary=no -a ${OUTDIR}/combined_reference.mmi $READS_TO_MAP> ${OUTDIR}/mapped_to_combo_ref.sam
+# Length filter, map, convert to bam, sort, and index
+len_filt=${OUTDIR}/len_filt_${MIN_LEN}_${MAX_LEN}.fastq
+seqkit seq --min-len $MIN_LEN --max-len $MAX_LEN -g < $READS_TO_MAP > $len_filt
+minimap2 --secondary=no -a ${OUTDIR}/combined_reference.mmi $len_filt > ${OUTDIR}/mapped_to_combo_ref.sam
 
 samtools view -bo ${OUTDIR}/mapped_to_combo_ref.bam ${OUTDIR}/mapped_to_combo_ref.sam
 samtools sort ${OUTDIR}/mapped_to_combo_ref.bam -o ${OUTDIR}/mapped_to_combo_ref_sorted.bam
