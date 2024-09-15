@@ -1,6 +1,43 @@
 import click
 import pathlib
 from Bio import SeqIO, SeqRecord
+from typing import Optional
+import pandas as pd
+
+
+def make_gff(
+    orig_annotations: pd.DataFrame,
+    old_id: str,
+    new_id: str,
+    left_trimloc: int,
+    right_trimloc: int,
+    circular: bool,
+    rc: bool,
+    orig_len: int,
+) -> pd.DataFrame:
+    """ """
+    gff = orig_annotations[orig_annotations["seq_id"] == old_id].copy()
+    if rc:
+        gff.loc[gff["strand"] == "+", "strand"] = "-"
+        gff.loc[gff["strand"] == "-", "strand"] = "+"
+        gff["start"] = orig_len - gff["end"]
+        gff["end"] = orig_len - gff["start"]
+    gff["score"] = "."
+    gff["phase"] = "."
+    gff["attributes"] = "NAME=" + gff["Feature_name"]
+    gff["source"] = "MANUAL_ANNOT"
+
+    if left_trimloc <= right_trimloc:
+        gff["start"] = (gff["start"] - left_trimloc).clip(lower=1)
+        gff["end"] = gff["end"] - left_trimloc
+        gff = gff[(gff["end"] > 0) & (gff["start"] < right_trimloc)].copy()
+    else:
+        mask = gff["start"] > left_trimloc
+        gff.loc[mask, "start"] = gff["start"] - left_trimloc
+        gff.loc[mask, "end"] = gff["end"] - left_trimloc
+        gff.loc[mask, "end"] = gff["end"].clip(upper=right_trimloc)
+        gff = gff[mask | (gff["end"] <= right_trimloc)].copy()
+    return gff[["seqid", "source", "feature", "start", "end", "score", "strand", "phase", "attributes"]]
 
 
 @click.command()
@@ -13,7 +50,7 @@ from Bio import SeqIO, SeqRecord
 @click.option(
     "--right_trimtag",
     required=True,
-    help="right boundary of desired sequence; include this subsequence and everything to its left",
+    help="right boundary of desired sequence; this subsequence and everything to its left",
 )
 @click.option(
     "--right_trimtag",
@@ -26,14 +63,20 @@ from Bio import SeqIO, SeqRecord
     help="to ensure proper trimming, check for presence of this subsequence in each "
     "trimmed sequence and print a warning if not present",
 )
+@click.option(
+    "--annotation_csv",
+    required=False,
+    help="If desired, csv of features for each input sequence to convert to trimmed gff",
+)
 @click.option("--trim_desc", default="trimmed", help="string description of how vectors are trimmed")
-@click.option("--outname", required=True, help="path to output fasta file")
+@click.option("--outname", required=True, help="path to output fasta file/gff file (no extension)")
 @click.option("--circular/--linear", default=True, help="linear or circular vectors")
 def make_combined_reference(
     fasta_dir: str,
     left_trimtag: str,
     right_trimtag: str,
     validation_seq: str,
+    annotation_csv: Optional[str],
     trim_desc: str,
     outname: str,
     circular: bool,
@@ -57,6 +100,9 @@ def make_combined_reference(
     Writes combined reference to a fasta file (one record per trimmed vector)
     """
     out_seqrecs = []
+    gff = []
+    if annotation_csv is not None:
+        annotation_csv = pd.read_csv(annotation_csv)
     for fasta in pathlib.Path(fasta_dir).iterdir():
         # Read in fasta file
         if fasta.suffix not in [".fa", ".fasta"]:
@@ -68,9 +114,11 @@ def make_combined_reference(
         # since circular DNA has been linearized randomly
         # what we're interested in may be between or flanking
         left_loc = untrimmed_seq.find(left_trimtag.upper())
+        rc = False
         if left_loc == -1:
             # If we don't find trimtag, try the reverse complement
             untrimmed_seq = untrimmed_seq.reverse_complement()
+            rc = True
             left_loc = untrimmed_seq.find(left_trimtag.upper())
             # If we still don't find it, something is wrong
             if left_loc == -1:
@@ -79,8 +127,9 @@ def make_combined_reference(
         right_loc = untrimmed_seq.find(right_trimtag)
         if right_loc == -1:
             raise ValueError(f"right_trimtag {right_trimtag} not found in {fasta}")
+
         if left_loc <= right_loc:
-            trimmed_seq = untrimmed_seq[left_loc: right_loc + len(right_trimtag)]
+            trimmed_seq = untrimmed_seq[left_loc : right_loc + len(right_trimtag)]
         elif circular:
             trimmed_seq = untrimmed_seq[left_loc:] + untrimmed_seq[: right_loc + len(right_trimtag)]
         else:
@@ -91,7 +140,24 @@ def make_combined_reference(
 
         new_id = in_seqrec.id + "_" + trim_desc
         out_seqrecs.append(SeqRecord.SeqRecord(trimmed_seq, id=new_id, name=new_id, description=""))
-    SeqIO.write(out_seqrecs, outname, "fasta")
+        if annotation_csv is not None:
+            gff.append(
+                make_gff(
+                    annotation_csv,
+                    in_seqrec.id,
+                    new_id,
+                    left_loc,
+                    right_loc + len(right_trimtag),
+                    rc,
+                    len(untrimmed_seq),
+                )
+            )
+
+    SeqIO.write(out_seqrecs, outname + ".fasta", "fasta")
+    if annotation_csv is not None:
+        with open(outname + ".gff", "a") as fh:
+            fh.write("##gff-version 3\n")
+        pd.concat(gff).to_csv(outname + ".gff", sep="\t", header=False, index=False, mode="a")
 
 
 if __name__ == "__main__":
