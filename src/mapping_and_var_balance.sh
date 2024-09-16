@@ -5,12 +5,13 @@
 
 #########
 # Set script parameters here
-VECTOR_FASTA_DIR="/mnt/c/Users/kathe/Downloads/957745_FASTA_FILES/957745_FASTA_FILES/"
+VECTOR_FASTA_DIR="/mnt/c/Users/kathe/Downloads/eg_input_fasta"
 READS_TO_MAP="/mnt/c/Users/kathe/Downloads/Kathleen_Leeper_AAV_sequencing_pilot_results/Kathleen_Leeper_AAV_sequencing_pilot_results/Leeper_v085.fastq"
 LEFT_TRIMTAG="GCGGCCGCACGCGAA" # directly 3' of left ITR
 RIGHT_TRIMTAG="GGACCGAGCGGCCGC" # directly 5' of right ITR
 VALIDATION_SEQ="TCGCCCTTGCTCACCAT" # EGFP start
-OUTDIR="/mnt/c/Users/kathe/code/pool-analysis/data/len_filt_trimmed_btwn_itrs"
+OUTDIR="/mnt/c/Users/kathe/code/pool-analysis/data/len_filt_btwn_itr_annot"
+ANNOTATION_CSV="/mnt/c/Users/kathe/Downloads/eg_feature_csv.csv" #TODO make optional
 TRIM_DESC="btwn_itrs" # brief description to be appended to sequenced IDs; no spaces!
 MIN_LEN=3900 # minimum length of reads to keep, -1 for no filtering
 MAX_LEN=4200 # maximum length of reads to keep, -1 for no filtering
@@ -34,7 +35,7 @@ mkdir -p $OUTDIR
 # Make combined reference fasta files from all vectors
 python make_combined_ref.py --fasta_dir $VECTOR_FASTA_DIR --left_trimtag $LEFT_TRIMTAG \
     --right_trimtag $RIGHT_TRIMTAG --validation_seq "$VALIDATION_SEQ" \
-    --outname ${OUTDIR}/combined_reference.fasta --trim_desc $TRIM_DESC
+    --outname ${OUTDIR}/combined_reference --trim_desc $TRIM_DESC --annotation_csv $ANNOTATION_CSV
 
 # Make fasta index and ONT index 
 samtools faidx ${OUTDIR}/combined_reference.fasta

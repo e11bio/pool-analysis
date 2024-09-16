@@ -1,0 +1,76 @@
+Feature_name,seqid,start,end,strand,feature
+bGH poly(A) signal,CAG-FLEX-GFP-OLLAS_correct,2022,2229,.,polyA_signal
+WPRE,CAG-FLEX-GFP-OLLAS_correct,2270,2858,.,misc_feature
+lox2272,CAG-FLEX-GFP-OLLAS_correct,2882,2915,-,protein_bind
+loxP,CAG-FLEX-GFP-OLLAS_correct,2926,2959,-,protein_bind
+eGFP,CAG-FLEX-GFP-OLLAS_correct,3037,3753,+,CDS
+OLLAS tag,CAG-FLEX-GFP-OLLAS_correct,3754,3795,+,CDS
+tag end,CAG-FLEX-GFP-OLLAS_correct,3796,3801,+,CDS
+5' barcode flank,CAG-FLEX-GFP-OLLAS_correct,3802,3822,.,misc_feature
+barcode,CAG-FLEX-GFP-OLLAS_correct,3823,3847,.,misc_feature
+3' barcode flank,CAG-FLEX-GFP-OLLAS_correct,3848,3872,.,misc_feature
+lox2272,CAG-FLEX-GFP-OLLAS_correct,3932,3965,+,protein_bind
+loxP,CAG-FLEX-GFP-OLLAS_correct,3976,4009,+,protein_bind
+chimeric intron,CAG-FLEX-GFP-OLLAS_correct,4113,5129,.,intron
+chicken beta-actin promoter,CAG-FLEX-GFP-OLLAS_correct,5130,5404,-,promoter
+CMV enhancer,CAG-FLEX-GFP-OLLAS_correct,5406,5710,.,enhancer
+bGH poly(A) signal,017_21-1-p617_CAG-FLEX-MYC_c3_contig,1967,2174,.,polyA_signal
+WPRE,017_21-1-p617_CAG-FLEX-MYC_c3_contig,2215,2803,.,misc_feature
+lox2272,017_21-1-p617_CAG-FLEX-MYC_c3_contig,2827,2860,-,protein_bind
+loxP,017_21-1-p617_CAG-FLEX-MYC_c3_contig,2871,2904,-,protein_bind
+eGFP,017_21-1-p617_CAG-FLEX-MYC_c3_contig,2982,3701,+,CDS
+MYC tag,017_21-1-p617_CAG-FLEX-MYC_c3_contig,3702,3731,+,CDS
+tag end,017_21-1-p617_CAG-FLEX-MYC_c3_contig,3732,3734,+,CDS
+5' barcode flank,017_21-1-p617_CAG-FLEX-MYC_c3_contig,3735,3755,.,misc_feature
+barcode,017_21-1-p617_CAG-FLEX-MYC_c3_contig,3756,3780,.,misc_feature
+3' barcode flank,017_21-1-p617_CAG-FLEX-MYC_c3_contig,3781,3804,.,misc_feature
+lox2272,017_21-1-p617_CAG-FLEX-MYC_c3_contig,3866,3899,+,protein_bind
+loxP,017_21-1-p617_CAG-FLEX-MYC_c3_contig,3910,3943,+,protein_bind
+chimeric intron,017_21-1-p617_CAG-FLEX-MYC_c3_contig,4047,5063,.,intron
+chicken beta-actin promoter,017_21-1-p617_CAG-FLEX-MYC_c3_contig,5064,5341,-,promoter
+CMV enhancer,017_21-1-p617_CAG-FLEX-MYC_c3_contig,5343,5647,.,enhancer
+bGH poly(A) signal,002_3-2-p602_CAG-FLEX-Btag_c3_contig,1334,1541,.,polyA_signal
+WPRE,002_3-2-p602_CAG-FLEX-Btag_c3_contig,1582,2170,.,misc_feature
+lox2272,002_3-2-p602_CAG-FLEX-Btag_c3_contig,2194,2227,-,protein_bind
+loxP,002_3-2-p602_CAG-FLEX-Btag_c3_contig,2238,2271,-,protein_bind
+eGFP,002_3-2-p602_CAG-FLEX-Btag_c3_contig,2349,3068,+,CDS
+Btag,002_3-2-p602_CAG-FLEX-Btag_c3_contig,3069,3086,+,CDS
+tag end,002_3-2-p602_CAG-FLEX-Btag_c3_contig,3087,3089,+,CDS
+5' barcode flank,002_3-2-p602_CAG-FLEX-Btag_c3_contig,3090,3110,.,misc_feature
+barcode,002_3-2-p602_CAG-FLEX-Btag_c3_contig,3111,3135,.,misc_feature
+3' barcode flank,002_3-2-p602_CAG-FLEX-Btag_c3_contig,3136,3159,.,misc_feature
+lox2272,002_3-2-p602_CAG-FLEX-Btag_c3_contig,3221,3254,+,protein_bind
+loxP,002_3-2-p602_CAG-FLEX-Btag_c3_contig,3265,3298,+,protein_bind
+chimeric intron,002_3-2-p602_CAG-FLEX-Btag_c3_contig,3402,4418,.,intron
+chicken beta-actin promoter,002_3-2-p602_CAG-FLEX-Btag_c3_contig,4419,4696,-,promoter
+CMV enhancer,002_3-2-p602_CAG-FLEX-Btag_c3_contig,4698,5002,.,enhancer
+3' barcode flank,013_16-1-p613_CAG-FLEX-TG100_c3_contig,55,78,.,misc_feature
+barcode,013_16-1-p613_CAG-FLEX-TG100_c3_contig,79,103,.,misc_feature
+5' barcode flank,013_16-1-p613_CAG-FLEX-TG100_c3_contig,104,124,.,misc_feature
+tag end,013_16-1-p613_CAG-FLEX-TG100_c3_contig,125,127,-,CDS
+Tag-100,013_16-1-p613_CAG-FLEX-TG100_c3_contig,128,163,-,CDS
+eGFP,013_16-1-p613_CAG-FLEX-TG100_c3_contig,164,883,-,CDS
+loxP,013_16-1-p613_CAG-FLEX-TG100_c3_contig,961,994,+,protein_bind
+lox2272,013_16-1-p613_CAG-FLEX-TG100_c3_contig,1005,1038,+,protein_bind
+WPRE,013_16-1-p613_CAG-FLEX-TG100_c3_contig,1062,1650,.,misc_feature
+bGH poly(A) signal,013_16-1-p613_CAG-FLEX-TG100_c3_contig,1691,1898,.,polyA_signal
+CMV enhancer,013_16-1-p613_CAG-FLEX-TG100_c3_contig,4880,5184,.,enhancer
+chicken beta-actin promoter,013_16-1-p613_CAG-FLEX-TG100_c3_contig,5186,5463,+,promoter
+chimeric intron,013_16-1-p613_CAG-FLEX-TG100_c3_contig,5464,6480,.,intron
+loxP,013_16-1-p613_CAG-FLEX-TG100_c3_contig,6584,6617,-,protein_bind
+lox2272,013_16-1-p613_CAG-FLEX-TG100_c3_contig,6628,6661,-,protein_bind
+CMV enhancer,006_8-1-p606_CAG-FLEX-TD_c3_contig,1799,2103,.,enhancer
+chicken beta-actin promoter,006_8-1-p606_CAG-FLEX-TD_c3_contig,2105,2381,+,promoter
+chimeric intron,006_8-1-p606_CAG-FLEX-TD_c3_contig,2382,3398,.,intron
+loxP,006_8-1-p606_CAG-FLEX-TD_c3_contig,3502,3535,-,protein_bind
+lox2272,006_8-1-p606_CAG-FLEX-TD_c3_contig,3546,3579,-,protein_bind
+3' barcode flank,006_8-1-p606_CAG-FLEX-TD_c3_contig,3641,3664,.,misc_feature
+barcode,006_8-1-p606_CAG-FLEX-TD_c3_contig,3665,3689,.,misc_feature
+5' barcode flank,006_8-1-p606_CAG-FLEX-TD_c3_contig,3690,3710,.,misc_feature
+tag end,006_8-1-p606_CAG-FLEX-TD_c3_contig,3711,3713,-,CDS
+TD tag,006_8-1-p606_CAG-FLEX-TD_c3_contig,3714,3740,-,CDS
+eGFP,006_8-1-p606_CAG-FLEX-TD_c3_contig,3741,4460,-,CDS
+loxP,006_8-1-p606_CAG-FLEX-TD_c3_contig,4538,4571,+,protein_bind
+lox2272,006_8-1-p606_CAG-FLEX-TD_c3_contig,4582,4615,+,protein_bind
+WPRE,006_8-1-p606_CAG-FLEX-TD_c3_contig,4639,5227,.,misc_feature
+bGH poly(A) signal,006_8-1-p606_CAG-FLEX-TD_c3_contig,5268,5475,.,polyA_signal

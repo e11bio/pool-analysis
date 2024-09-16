@@ -11,32 +11,59 @@ def make_gff(
     new_id: str,
     left_trimloc: int,
     right_trimloc: int,
-    circular: bool,
     rc: bool,
     orig_len: int,
 ) -> pd.DataFrame:
-    """ """
-    gff = orig_annotations[orig_annotations["seq_id"] == old_id].copy()
+    """
+    Given dataframe of annotations in original coordinates,
+    convert to gff-format csv in new coordinates after trimming
+    Note: processes one sequence ID at a time
+
+    Parameters:
+    orig_annotations: dataframe of annotations in original coordinates
+        columns = ["Feature_name", "seqid", "start", "end", "strand", "feature"]
+    old_id: id of sequence in orig_annotations to be trimmed
+    new_id: id of sequence after trimming (i.e., with a trim description appended)
+    left_trimloc: start location of left_trimtag in original coordinates
+        (standard python location convention for start: 0-based, inclusive)
+    right_trimloc: end location of right trimtag in original coordinates
+        (standard python location convention for end: 1-based, exclusive)
+    rc: whether the sequence was reverse complemented
+    orig_len: length of sequence before trimming.
+    """
+    gff = orig_annotations[orig_annotations["seqid"] == old_id].copy()
+    gff["seqid"] = new_id
+    # Recall that gff cordinates are 1-based and inclusive at both start and end
     if rc:
-        gff.loc[gff["strand"] == "+", "strand"] = "-"
-        gff.loc[gff["strand"] == "-", "strand"] = "+"
-        gff["start"] = orig_len - gff["end"]
-        gff["end"] = orig_len - gff["start"]
+        # Reverse complement start, end, and strand of features if necessary
+        # Note that sequences can be strand "+", "-", or "." (unstranded)
+        mask_plus = gff["strand"] == "+"
+        mask_minus = gff["strand"] == "-"
+        gff.loc[mask_plus, "strand"] = "-"
+        gff.loc[mask_minus, "strand"] = "+"
+        new_start = orig_len - gff["end"] + 1
+        gff["end"] = orig_len - gff["start"] + 1
+        gff["start"] = new_start
     gff["score"] = "."
     gff["phase"] = "."
     gff["attributes"] = "NAME=" + gff["Feature_name"]
     gff["source"] = "MANUAL_ANNOT"
-
+    # Trimming the coordinates
     if left_trimloc <= right_trimloc:
+        # Easy case (no wraparound): just subtract left_trimloc from start and end
+        # And remove features outside of the trimmed region
         gff["start"] = (gff["start"] - left_trimloc).clip(lower=1)
-        gff["end"] = gff["end"] - left_trimloc
-        gff = gff[(gff["end"] > 0) & (gff["start"] < right_trimloc)].copy()
+        gff["end"] = (gff["end"] - left_trimloc).clip(upper=right_trimloc - left_trimloc)
+        gff = gff[(gff["end"] >= 1) & (gff["start"] <= (right_trimloc - left_trimloc))].copy()
     else:
-        mask = gff["start"] > left_trimloc
-        gff.loc[mask, "start"] = gff["start"] - left_trimloc
-        gff.loc[mask, "end"] = gff["end"] - left_trimloc
-        gff.loc[mask, "end"] = gff["end"].clip(upper=right_trimloc)
-        gff = gff[mask | (gff["end"] <= right_trimloc)].copy()
+        # Harder case: wraparound
+        after_left = gff["start"] > left_trimloc
+        before_right = gff["end"] <= right_trimloc
+        gff.loc[after_left, "start"] = gff["start"] - left_trimloc
+        gff.loc[after_left, "end"] = gff["end"] - left_trimloc
+        gff.loc[before_right, "start"] = gff["start"] + orig_len - left_trimloc
+        gff.loc[before_right, "end"] = gff["end"] + orig_len - left_trimloc
+        gff = gff[after_left | before_right].copy()
     return gff[["seqid", "source", "feature", "start", "end", "score", "strand", "phase", "attributes"]]
 
 
@@ -83,7 +110,8 @@ def make_combined_reference(
 ) -> None:
     """
     Given a directory of (vector) fasta files, trim each to desired region
-    and combine into a single reference fasta file
+    and combine into a single reference fasta file/
+    Optionally, also produces annotation gff file for combined reference.
 
     Parameters:
     fasta_dir: path to directory with vector fasta files
@@ -91,6 +119,8 @@ def make_combined_reference(
     right_trimtag: sequence for right boundary of desired sequence (inclusive)
     validation_seq: subsequence expected to be present in every trimmed sequence
         if no check is desired, leave to its default value of "" (empty string)
+    annotation_csv (optional): path to csv with features for each input sequence
+        if provided, will be converted to gff
     trim_desc: description of how vectors are trimmed (will be appended to IDs in output fasta)
     outname: path to output fasta file
     circular (bool): is the vector circular?
@@ -98,6 +128,7 @@ def make_combined_reference(
         If circular, we allow it to be flanking left_trimtag and right_trimtag
 
     Writes combined reference to a fasta file (one record per trimmed vector)
+    If annotation_csv is provided, writes gff file with features for each trimmed vector
     """
     out_seqrecs = []
     gff = []
@@ -129,7 +160,7 @@ def make_combined_reference(
             raise ValueError(f"right_trimtag {right_trimtag} not found in {fasta}")
 
         if left_loc <= right_loc:
-            trimmed_seq = untrimmed_seq[left_loc : right_loc + len(right_trimtag)]
+            trimmed_seq = untrimmed_seq[left_loc: right_loc + len(right_trimtag)]
         elif circular:
             trimmed_seq = untrimmed_seq[left_loc:] + untrimmed_seq[: right_loc + len(right_trimtag)]
         else:
