@@ -10,8 +10,8 @@ READS_TO_MAP="/mnt/c/Users/kathe/Downloads/Kathleen_Leeper_AAV_sequencing_pilot_
 LEFT_TRIMTAG="GCGGCCGCACGCGAA" # directly 3' of left ITR
 RIGHT_TRIMTAG="GGACCGAGCGGCCGC" # directly 5' of right ITR
 VALIDATION_SEQ="TCGCCCTTGCTCACCAT" # EGFP start
-OUTDIR="/mnt/c/Users/kathe/code/pool-analysis/data/len_filt_btwn_itr_annot"
-ANNOTATION_CSV="/mnt/c/Users/kathe/Downloads/eg_feature_csv.csv" #TODO make optional
+OUTDIR="/mnt/c/Users/kathe/code/pool-analysis/data/len_filt_btwn_itr_noannot"
+#ANNOTATION_CSV="../eg_feature_csv.csv" #Empty string if not wanted or comment out line
 TRIM_DESC="btwn_itrs" # brief description to be appended to sequenced IDs; no spaces!
 MIN_LEN=3900 # minimum length of reads to keep, -1 for no filtering
 MAX_LEN=4200 # maximum length of reads to keep, -1 for no filtering
@@ -33,9 +33,15 @@ MAX_LEN=4200 # maximum length of reads to keep, -1 for no filtering
 mkdir -p $OUTDIR
 
 # Make combined reference fasta files from all vectors
-python make_combined_ref.py --fasta_dir $VECTOR_FASTA_DIR --left_trimtag $LEFT_TRIMTAG \
-    --right_trimtag $RIGHT_TRIMTAG --validation_seq "$VALIDATION_SEQ" \
-    --outname ${OUTDIR}/combined_reference --trim_desc $TRIM_DESC --annotation_csv $ANNOTATION_CSV
+if [ -n "${ANNOTATION_CSV}" ]; then # annotation csv is not empty
+    python make_combined_ref.py --fasta_dir $VECTOR_FASTA_DIR --left_trimtag $LEFT_TRIMTAG \
+        --right_trimtag $RIGHT_TRIMTAG --validation_seq "$VALIDATION_SEQ" \
+        --outname ${OUTDIR}/combined_reference --trim_desc $TRIM_DESC --annotation_csv $ANNOTATION_CSV
+else
+    python make_combined_ref.py --fasta_dir $VECTOR_FASTA_DIR --left_trimtag $LEFT_TRIMTAG \
+        --right_trimtag $RIGHT_TRIMTAG --validation_seq "$VALIDATION_SEQ" \
+        --outname ${OUTDIR}/combined_reference --trim_desc $TRIM_DESC
+fi
 
 # Make fasta index and ONT index 
 samtools faidx ${OUTDIR}/combined_reference.fasta
