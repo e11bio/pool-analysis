@@ -6,13 +6,14 @@ Code for processing and analyzing the Nanopore data of viral pools. Currently, t
 | To do this | Use |
 |---|---|
 | Measure library balance (how much of each variant is present) | [`barcode_balance/`](barcode_balance) |
-| Call mutations against a reference | [`src/`](src), after reading the caveat in [`deprecated/README.md`](deprecated/README.md) |
+| Call mutations against a reference | Nothing here is safe for a pooled near-identical library; see [`deprecated/README.md`](deprecated/README.md) and issue #5 |
 
-Balance used to be measured by counting reads mapped to full-length references. That does not
-work for a library whose members differ only in a small window: on pool 251013 only 37% of
-reads landed on the reference they came from. Those scripts are now in
-[`deprecated/`](deprecated/README.md), which sets out the evidence and what it means for
-mutation calling.
+Balance used to be measured by counting reads mapped to a combined reference built from all
+variants at once. That does not work for a library whose members differ only in a small window:
+on pool 251013 only 37% of reads landed on the reference they came from, and 75% sat in a pileup
+for a variant they did not come from. The whole map-to-combined-reference pipeline, mutation
+calling included, now lives in [`deprecated/`](deprecated/README.md), which sets out the evidence
+and what is still reusable.
 
 # Context
 This is the code to analyze library balance in Nanopore sequencing runs of either AAV genomes or the plasmids used to create them as part of a standard QC pipeline. It is used at steps 2 and 3 of this general pipeline.
@@ -47,6 +48,8 @@ pip install -r requirements.txt
 ```
 
 ## Required system tools
+
+Only the archived pipeline in `deprecated/` needs these. `barcode_balance/` is pure Python and needs nothing beyond the packages above.
 
 On OSx, assuming you have homebrew installed:
 ```
