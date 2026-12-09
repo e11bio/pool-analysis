@@ -16,6 +16,7 @@ def main():
 
     input_folder = config['serotypes']['input_folder']
     output_folder = config['serotypes']['output_folder']
+    Path(output_folder).mkdir(parents=True, exist_ok=True)
 
     fastqs_to_search = [file for file in Path(input_folder).glob('*.fastq')]
     table_columns = ['Barcode', 'Count', 'Read hits that have been used previously']
@@ -35,7 +36,7 @@ def main():
 
 def compile_signature_hits(fastq, config):
     results_dict = {}
-    used_reads_list = []
+    used_reads = set()
     for signature in config['serotypes']['signatures']:
         results_dict[signature] = [0, 0]
 
@@ -53,10 +54,10 @@ def compile_signature_hits(fastq, config):
                 for signature in config['serotypes']['signatures']:
                     if search_for_hits(seq, config, signature):
                         results_dict[signature][0] += 1
-                        if seq_name in used_reads_list:
+                        if seq_name in used_reads:
                             results_dict[signature][1] += 1
                         else:
-                            used_reads_list.append(seq_name)
+                            used_reads.add(seq_name)
     return results_dict
 
 def search_for_hits(seq, config, signature):
@@ -65,7 +66,7 @@ def search_for_hits(seq, config, signature):
     comp_dict = {'a':'t', 'c':'g', 'g':'c', 't':'a', 'n':'n', 'r':'y', 'y':'r', 's':'w', 'w':'s', 'k':'m', 'm':'k', 'b':'v', 'd':'h', 'h':'d', 'v':'b'}
     seq_rev_comp = ''
     for base in range(len(seq)):
-        seq_rev_comp += comp_dict[seq[base]]
+        seq_rev_comp += comp_dict[seq_rev[base]]
 
     for signature in config['serotypes']['signatures'][signature]:
         if signature in seq or signature in seq_rev_comp:

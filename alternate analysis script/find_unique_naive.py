@@ -9,7 +9,7 @@ it non-unique.
 Method: Iterate over strings and characters, check uniqueness. Pure Python, no dependencies.
 
 Usage:
-    python3 find_unique.py /path/to/file/input.fasta      # accepts input in FASTA format, can use .fa suffix
+    python3 find_unique_naive.py /path/to/file/input.fasta      # accepts input in FASTA format, can use .fa suffix
 
 """
 
@@ -74,8 +74,8 @@ def save_to_file(substring_dict):
     # Outputs substring dictionary to output.yml file
     with open('output.yml', 'w') as w:
         w.write('serotypes:\n')
-        w.write('    input_folder: /input\n')
-        w.write('    output_folder: /output\n')
+        w.write('    input_folder: input\n')
+        w.write('    output_folder: output\n')
         w.write('    signatures:\n')
 
         for string in substring_dict:

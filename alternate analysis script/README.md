@@ -1,5 +1,7 @@
 # What's in this folder?
 
+The two FASTQ files described below are not stored in this repository (`*.fastq` is ignored by git).
+
 ## original_251013_prep.fastq
   These are the sequencing reads from the first prep of 251013: E11 Bio PRISM Plasmids (pAAV-CAG-eGFP). These were obtained in April 2026.
 
@@ -14,8 +16,8 @@
 
   Summary: this script finds unique identifying sequences for each barcode (and the backbone), and checks to make sure these sequences are not found in any other barcode or the backbone. The output is a yml file called output.yml. The length of the substrings is set by modifying the script, I have set the length parameters to what I used to analyze this pooled library: 20bp minimum, 25bp maximum.
 
-  Usage: python3 find_unique.py /path/to/file/input.fasta
-  Accepts input in FASTA format, can use .fa suffix. FASTA must be the same folder as find_unique_naive.py
+  Usage: python3 find_unique_naive.py /path/to/file/input.fasta
+  Accepts input in FASTA format, can use .fa suffix. output.yml is written to the folder the script is run from.
 
 ## output.yml
   The output of find_unique_naive.py. This file has been edited to remove all unique sequences corresponding to the backbone, as these are unnecessary to count.
@@ -26,7 +28,7 @@
   Usage: python3 barcode_counter.py
   Looks for output.yml in the same folder that contains barcode_counter.py
   Accepts input in FASTQ format, FASTQs must be in a subfolder named 'input' and end in '.fastq'
-  A CSV containing the count results is created in a subfolder named 'output', the script does not create this folder if it doesn't exist.
+  A CSV containing the count results is created in a subfolder named 'output', which the script creates if it doesn't exist.
   You can change input and output folders by editing output.yml
 
   The output CSV includes two columns: 'Count'- number of reads that contain an identifying sequence corresponding to a barcode, 'Read hits that...previously'- if a read is counted for the current barcode and at least one previous barcode, it will add to this column. The top barcode will always have a 0 for this column, because every read hit to the top barcode has not been counted before.
