@@ -2,4 +2,4 @@ pysam
 pandas
 click
 biopython
-
+pyyaml
