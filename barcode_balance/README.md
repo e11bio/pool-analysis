@@ -32,3 +32,6 @@ The two FASTQ files described below are not stored in this repository (`*.fastq`
   You can change input and output folders by editing output.yml
 
   The output CSV includes two columns: 'Count'- number of reads that contain an identifying sequence corresponding to a barcode, 'Read hits that...previously'- if a read is counted for the current barcode and at least one previous barcode, it will add to this column. The top barcode will always have a 0 for this column, because every read hit to the top barcode has not been counted before.
+
+## dna.py
+  Reverse complement, used by both scripts. They have to agree on it: find_unique_naive.py rejects a candidate signature that appears in another reference or in that reference's reverse complement, and barcode_counter.py then searches reads on both strands. The logic used to be written out twice, and the two copies disagreed, so every reverse-strand read went uncounted. No dependencies. Both scripts import it, so run them from this folder.

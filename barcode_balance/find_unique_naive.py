@@ -15,6 +15,8 @@ Usage:
 
 import sys
 
+from dna import rev_comp
+
 
 #### Command ####
 
@@ -83,15 +85,6 @@ def save_to_file(substring_dict):
             for substring in substring_dict[string]:
                 w.write('            - '+substring+'\n')
     return
-
-def rev_comp(seq):
-    # Converts seq to reverse complement
-    seq = seq[::-1]
-    comp_dict = {'a':'t', 'c':'g', 'g':'c', 't':'a', 'n':'n', 'r':'y', 'y':'r', 's':'w', 'w':'s', 'k':'m', 'm':'k', 'b':'v', 'd':'h', 'h':'d', 'v':'b'}
-    comp_seq = ''
-    for base in range(len(seq)):
-        comp_seq += comp_dict[seq[base]]
-    return comp_seq
 
 
 if __name__ == "__main__":

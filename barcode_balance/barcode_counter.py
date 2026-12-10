@@ -8,6 +8,8 @@ import yaml
 from pathlib import Path
 from pandas import DataFrame
 
+from dna import rev_comp
+
 
 def main():
 
@@ -16,13 +18,14 @@ def main():
 
     input_folder = config['serotypes']['input_folder']
     output_folder = config['serotypes']['output_folder']
+    signatures = config['serotypes']['signatures']
     Path(output_folder).mkdir(parents=True, exist_ok=True)
 
     fastqs_to_search = [file for file in Path(input_folder).glob('*.fastq')]
     table_columns = ['Barcode', 'Count', 'Read hits that have been used previously']
 
     for fastq in fastqs_to_search:
-        results_dict = compile_signature_hits(fastq, config)
+        results_dict = compile_signature_hits(fastq, signatures)
 
         table_rows = []
         for barcode in results_dict:
@@ -34,11 +37,16 @@ def main():
 
 ########################################
 
-def compile_signature_hits(fastq, config):
-    results_dict = {}
+def compile_signature_hits(fastq, signatures):
+    '''Count reads carrying each barcode's signatures.
+
+    signatures: {barcode name: [signature substring, ...]}, lowercase
+    returns:    {barcode name: [read hits, hits on an already counted read]}
+
+    The second number depends on the order of `signatures`; see README.md.
+    '''
+    results_dict = {barcode: [0, 0] for barcode in signatures}
     used_reads = set()
-    for signature in config['serotypes']['signatures']:
-        results_dict[signature] = [0, 0]
 
     line_counter = 0
     
@@ -50,29 +58,24 @@ def compile_signature_hits(fastq, config):
             elif line_counter % 4 == 2:
                 seq = line.rstrip()
             elif line_counter % 4 == 0:
-                seq_qual = line.rstrip()
-                for signature in config['serotypes']['signatures']:
-                    if search_for_hits(seq, config, signature):
-                        results_dict[signature][0] += 1
+                for barcode in signatures:
+                    if search_for_hits(seq, signatures[barcode]):
+                        results_dict[barcode][0] += 1
                         if seq_name in used_reads:
-                            results_dict[signature][1] += 1
+                            results_dict[barcode][1] += 1
                         else:
                             used_reads.add(seq_name)
     return results_dict
 
-def search_for_hits(seq, config, signature):
+def search_for_hits(seq, barcode_signatures):
+    # A read is a hit whichever strand it was sequenced on.
     seq = seq.lower()
-    seq_rev = seq[::-1]
-    comp_dict = {'a':'t', 'c':'g', 'g':'c', 't':'a', 'n':'n', 'r':'y', 'y':'r', 's':'w', 'w':'s', 'k':'m', 'm':'k', 'b':'v', 'd':'h', 'h':'d', 'v':'b'}
-    seq_rev_comp = ''
-    for base in range(len(seq)):
-        seq_rev_comp += comp_dict[seq_rev[base]]
+    seq_rev_comp = rev_comp(seq)
 
-    for signature in config['serotypes']['signatures'][signature]:
+    for signature in barcode_signatures:
         if signature in seq or signature in seq_rev_comp:
             return True
-    else:
-        return False
+    return False
 
 
 if __name__ == "__main__":
